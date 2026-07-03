@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>White Collar Realty — AI Voice Agent Dashboard</title>
+<style>
+  :root{
+    --ink:#1b1f23;
+    --paper:#faf8f4;
+    --panel:#ffffff;
+    --line:#e4ddd0;
+    --brick:#a34a28;
+    --brick-deep:#7c3719;
+    --sage:#3f5d4c;
+    --sage-soft:#e7efe9;
+    --gold:#c99a3a;
+    --gold-soft:#f7ecd3;
+    --muted:#7a746a;
+    --red:#b3432f;
+    --red-soft:#f6e6e1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Georgia','Iowan Old Style',serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .topbar{
+    border-bottom:2px solid var(--ink);
+    padding:20px 28px;
+    display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;
+  }
+  .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:Arial,sans-serif;}
+  h1{font-size:26px;margin:4px 0 0;font-weight:400;letter-spacing:-.01em;}
+  .badge{font-family:Arial,sans-serif;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:2px;}
+
+  /* Analytics strip */
+  .analytics{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border-bottom:1px solid var(--line);
+  }
+  .stat{background:var(--panel);padding:16px 22px;font-family:Arial,sans-serif;}
+  .stat .label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .stat .val{font-size:26px;margin-top:4px;font-family:Georgia,serif;}
+  .stat .sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 140px);}
+  .lead-list{border-right:1px solid var(--line);background:var(--panel);}
+  .lead-list-head{padding:14px 18px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);}
+  .lead-item{
+    padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;
+  }
+  .lead-item:hover{background:var(--paper);}
+  .lead-item.active{background:var(--sage-soft);}
+  .lead-item .name{font-size:16px;}
+  .lead-item .proj{font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .status-pill{
+    display:inline-block;margin-top:8px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 9px;border-radius:20px;
+  }
+  .st-completed{background:var(--sage-soft);color:var(--sage);}
+  .st-calling{background:var(--gold-soft);color:var(--gold);}
+  .st-noanswer{background:var(--red-soft);color:var(--red);}
+  .st-queued{background:#eee;color:var(--muted);}
+
+  .main{padding:24px 28px;}
+  .lead-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
+  .lead-header .name{font-size:22px;}
+  .lead-header .meta{font-family:Arial,sans-serif;font-size:12px;color:var(--muted);margin-top:3px;}
+  button.call-btn{
+    font-family:Arial,sans-serif;font-size:13px;background:var(--brick);color:#fff;border:none;
+    padding:10px 18px;cursor:pointer;border-radius:2px;
+  }
+  button.call-btn:disabled{background:var(--muted);cursor:not-allowed;}
+
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;}
+  .card{background:var(--panel);border:1px solid var(--line);padding:18px 20px;}
+  .card h3{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;}
+
+  .transcript{font-family:'Courier New',monospace;font-size:13px;line-height:1.75;max-height:280px;overflow-y:auto;}
+  .line{margin-bottom:9px;opacity:0;transform:translateY(5px);animation:fade .3s forwards;}
+  .line.agent .who{color:var(--brick);}
+  .line.lead .who{color:var(--sage);}
+  .who{font-weight:bold;font-family:Arial,sans-serif;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;display:block;}
+  @keyframes fade{to{opacity:1;transform:translateY(0);}}
+  .placeholder{font-family:Arial,sans-serif;font-size:13px;color:var(--muted);font-style:italic;}
+
+  .qual-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .qual-box{font-family:Arial,sans-serif;background:var(--paper);border:1px solid var(--line);padding:10px 14px;min-width:100px;}
+  .qual-box .l{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+  .qual-box .v{font-size:16px;margin-top:3px;}
+  .v.hot{color:var(--brick);}
+
+  .scheduler{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-family:Arial,sans-serif;font-size:12px;}
+  .slot{border:1px solid var(--line);padding:8px 6px;text-align:center;border-radius:3px;color:var(--muted);}
+  .slot.booked{background:var(--sage);color:#fff;border-color:var(--sage);font-weight:bold;}
+
+  .crm-row{display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line);}
+  .crm-row:last-child{border-bottom:none;}
+  .crm-row .k{color:var(--muted);}
+  .synced{color:var(--sage);font-family:Arial,sans-serif;font-size:11px;}
+
+  footer{padding:16px 28px;font-family:Arial,sans-serif;font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--line);}
+
+  @media(max-width:800px){
+    .layout{grid-template-columns:1fr;}
+    .lead-list{border-right:none;border-bottom:1px solid var(--line);}
+    .analytics{grid-template-columns:repeat(2,1fr);}
+    .grid2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="brand">White Collar Realty</div>
+    <h1>AI Voice Agent — Lead Dashboard</h1>
+  </div>
+  <div class="badge">Prototype · Round 2</div>
+</div>
+
+<div class="analytics" id="analytics"></div>
+
+<div class="layout">
+  <div class="lead-list">
+    <div class="lead-list-head">Incoming Leads</div>
+    <div id="leadListItems"></div>
+  </div>
+
+  <div class="main" id="main"></div>
+</div>
+
+<footer>Simulated demo — shows call status tracking, live transcript, qualification scoring, site-visit scheduling, CRM sync, and daily analytics rollup.</footer>
+
+<script>
+const leads = [
+  {
+    id:1, name:'Ankit Verma', phone:'+91 98xxxxxx12', project:'3BHK, Sector 150, Noida', source:'Meta Ads',
+    status:'queued',
+    script:[
+      {who:'agent', text:'Namaste Ankit ji, White Collar Realty se AI assistant bol raha hoon. Aapne 3BHK Sector 150 listing ke baare me enquiry ki thi — do minute baat kar sakte hain?'},
+      {who:'lead', text:'Haan bolo.'},
+      {who:'agent', text:'Aapka approximate budget range kya hai is property ke liye?'},
+      {who:'lead', text:'Around 1.5 to 1.7 crore.'},
+      {who:'agent', text:'Ye self-use ke liye hai ya investment?'},
+      {who:'lead', text:'Self use — family shift karni hai.'},
+      {who:'agent', text:'Kitni jaldi finalize karna chahenge — ek mahine me?'},
+      {who:'lead', text:'Haan, ek mahine ke andar.'},
+      {who:'agent', text:'Perfect match hai humari inventory se. Saturday 11 AM site visit book kar doon?'},
+      {who:'lead', text:'Haan, kar dijiye.'},
+    ],
+    result:{qual:'HOT', budget:'₹1.5–1.7 Cr ✓', timeline:'< 1 month', slot:'Sat 11:00 AM'}
+  },
+  {
+    id:2, name:'Sneha Kapoor', phone:'+91 99xxxxxx45', project:'2BHK, Dwarka Expressway', source:'Website',
+    status:'completed',
+    script:[
+      {who:'agent', text:'Namaste Sneha ji, White Collar Realty se bol raha hoon, Dwarka Expressway 2BHK ke baare me.'},
+      {who:'lead', text:'Haan, bataiye.'},
+      {who:'agent', text:'Budget range kya soch rahi hain?'},
+      {who:'lead', text:'Around 80 lakh, thoda flexible hai.'},
+      {who:'agent', text:'Ye investment ke liye hai?'},
+      {who:'lead', text:'Haan, rental income ke liye.'},
+      {who:'agent', text:'Timeline kya hai decide karne ka?'},
+      {who:'lead', text:'Abhi bas explore kar rahi hoon, 3-4 mahine lagenge.'},
+    ],
+    result:{qual:'WARM', budget:'₹80L (flex)', timeline:'3–4 months', slot:'Nurture: Day 7 follow-up'}
+  },
+  {
+    id:3, name:'Rajesh Nair', phone:'+91 97xxxxxx88', project:'4BHK Villa, Sohna Road', source:'Property Portal',
+    status:'noanswer',
+    script:[
+      {who:'agent', text:'Call attempted — no response after 4 rings.'},
+    ],
+    result:{qual:'RETRY', budget:'—', timeline:'—', slot:'Auto-retry scheduled: today 6 PM'}
+  },
+  {
+    id:4, name:'Meera Iyer', phone:'+91 96xxxxxx23', project:'3BHK, Sector 150, Noida', source:'WhatsApp',
+    status:'calling',
+    script:[
+      {who:'agent', text:'Namaste Meera ji, White Collar Realty se AI assistant bol raha hoon...'},
+      {who:'lead', text:'Haan ji, boliye.'},
+      {who:'agent', text:'Aap Sector 150 3BHK ke baare me enquiry kar rahi thi — budget range kya hai?'},
+    ],
+    result:null
+  },
+];
+
+let activeId = 1;
+
+function renderAnalytics(){
+  const total = leads.length;
+  const completed = leads.filter(l=>l.status==='completed'||l.result?.qual==='HOT').length;
+  const hot = leads.filter(l=>l.result?.qual==='HOT').length;
+  const booked = leads.filter(l=>l.result?.slot && l.result.slot.includes('AM') || l.result?.slot?.includes('PM') && !l.result.slot.includes('Auto')).length;
+  const el = document.getElementById('analytics');
+  const stats = [
+    {label:'Calls Today', val: total, sub:'across all sources'},
+    {label:'Qualified (Hot+Warm)', val: leads.filter(l=>l.result?.qual==='HOT'||l.result?.qual==='WARM').length, sub: Math.round(100*leads.filter(l=>l.result?.qual==='HOT'||l.result?.qual==='WARM').length/total)+'% of total'},
+    {label:'Site Visits Booked', val: leads.filter(l=>l.result?.slot?.match(/AM|PM/) && !l.result.slot.includes('Auto')).length, sub:'auto-scheduled by AI'},
+    {label:'No-Answer / Retry', val: leads.filter(l=>l.status==='noanswer').length, sub:'queued for re-attempt'},
+  ];
+  el.innerHTML = stats.map(s=>`<div class="stat"><div class="label">${s.label}</div><div class="val">${s.val}</div><div class="sub">${s.sub}</div></div>`).join('');
+}
+
+function statusPillClass(status){
+  return {completed:'st-completed', calling:'st-calling', noanswer:'st-noanswer', queued:'st-queued'}[status];
+}
+function statusLabel(status){
+  return {completed:'Completed', calling:'Calling…', noanswer:'No Answer', queued:'Queued'}[status];
+}
+
+function renderLeadList(){
+  const el = document.getElementById('leadListItems');
+  el.innerHTML = leads.map(l=>`
+    <div class="lead-item ${l.id===activeId?'active':''}" onclick="selectLead(${l.id})">
+      <div class="name">${l.name}</div>
+      <div class="proj">${l.project} · ${l.source}</div>
+      <span class="status-pill ${statusPillClass(l.status)}">${statusLabel(l.status)}</span>
+    </div>
+  `).join('');
+}
+
+function selectLead(id){
+  activeId = id;
+  renderLeadList();
+  renderMain();
+}
+
+function renderMain(){
+  const lead = leads.find(l=>l.id===activeId);
+  const el = document.getElementById('main');
+  const canCall = lead.status === 'queued';
+
+  el.innerHTML = `
+    <div class="lead-header">
+      <div>
+        <div class="name">${lead.name}</div>
+        <div class="meta">${lead.phone} · ${lead.project} · Source: ${lead.source}</div>
+      </div>
+      <button class="call-btn" id="callBtn" ${canCall?'':'disabled'} onclick="startCall(${lead.id})">
+        ${lead.status==='completed' ? 'Call Completed' : lead.status==='calling' ? 'Call In Progress…' : lead.status==='noanswer' ? 'Retry Scheduled' : 'Start AI Call'}
+      </button>
+    </div>
+
+    <div class="grid2" style="margin-bottom:18px;">
+      <div class="card">
+        <h3>Live Transcript</h3>
+        <div class="transcript" id="transcript"></div>
+      </div>
+      <div class="card">
+        <h3>Qualification</h3>
+        <div id="qualBox">${lead.result ? qualHTML(lead.result) : '<div class="placeholder">Call not yet completed.</div>'}</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Site Visit Scheduler</h3>
+        <div class="scheduler">
+          ${renderScheduler(lead)}
+        </div>
+      </div>
+      <div class="card">
+        <h3>CRM Sync Status</h3>
+        ${lead.result ? crmHTML(lead) : '<div class="placeholder">Will sync after call completes.</div>'}
+      </div>
+    </div>
+  `;
+
+  const transcriptEl = document.getElementById('transcript');
+  if(lead.status === 'calling' || lead.status === 'completed' || lead.status === 'noanswer'){
+    lead.script.forEach((line,i)=>{
+      setTimeout(()=>{
+        const div = document.createElement('div');
+        div.className = 'line '+line.who;
+        div.innerHTML = `<span class="who">${line.who==='agent'?'AI Agent':lead.name.split(' ')[0]}</span>${line.text}`;
+        transcriptEl.appendChild(div);
+        transcriptEl.scrollTop = transcriptEl.scrollHeight;
+      }, i*120);
+    });
+  } else {
+    transcriptEl.innerHTML = '<div class="placeholder">Click "Start AI Call" to begin.</div>';
+  }
+}
+
+function qualHTML(r){
+  return `
+    <div class="qual-row">
+      <div class="qual-box"><div class="l">Status</div><div class="v ${r.qual==='HOT'?'hot':''}">${r.qual}</div></div>
+      <div class="qual-box"><div class="l">Budget</div><div class="v">${r.budget}</div></div>
+      <div class="qual-box"><div class="l">Timeline</div><div class="v">${r.timeline}</div></div>
+    </div>
+    <div class="placeholder" style="font-style:normal;">Next: ${r.slot}</div>
+  `;
+}
+
+function crmHTML(lead){
+  return `
+    <div class="crm-row"><span class="k">Lead Record</span><span class="synced">✓ Updated</span></div>
+    <div class="crm-row"><span class="k">Qualification Tag</span><span class="synced">✓ ${lead.result.qual}</span></div>
+    <div class="crm-row"><span class="k">Transcript Attached</span><span class="synced">✓ Synced</span></div>
+    <div class="crm-row"><span class="k">Consultant Notified</span><span class="synced">${lead.result.qual==='HOT'||lead.result.qual==='WARM' ? '✓ WhatsApp sent' : '— not triggered'}</span></div>
+  `;
+}
+
+function renderScheduler(lead){
+  const slots = ['Fri 4 PM','Sat 10 AM','Sat 11 AM','Sat 2 PM','Sun 10 AM','Sun 11 AM','Sun 3 PM','Mon 5 PM'];
+  const bookedSlot = lead.result?.slot?.match(/Sat 11:00 AM/) ? 'Sat 11 AM' : null;
+  return slots.map(s=>`<div class="slot ${s===bookedSlot?'booked':''}">${s}</div>`).join('');
+}
+
+function startCall(id){
+  const lead = leads.find(l=>l.id===id);
+  lead.status = 'calling';
+  renderLeadList();
+  renderMain();
+
+  setTimeout(()=>{
+    lead.status = 'completed';
+    lead.result = lead.result || {qual:'WARM', budget:'To be confirmed', timeline:'Unspecified', slot:'Nurture: Day 3 follow-up'};
+    renderLeadList();
+    renderMain();
+    renderAnalytics();
+  }, lead.script.length*650 + 600);
+}
+
+renderAnalytics();
+renderLeadList();
+renderMain();
+</script>
+</body>
+</html>
